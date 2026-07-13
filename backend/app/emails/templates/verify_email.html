@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Підтвердження email</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f0f4f8;font-family:Arial,Helvetica,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation"
+       style="background-color:#f0f4f8;padding:48px 16px;">
+    <tr>
+        <td align="center">
+            <table width="560" cellpadding="0" cellspacing="0" role="presentation"
+                   style="background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+
+                <!-- Header -->
+                <tr>
+                    <td style="background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);padding:36px 48px;text-align:center;">
+                        <p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#93c5fd;letter-spacing:2px;text-transform:uppercase;">Автошкола</p>
+                        <h1 style="margin:0;font-size:24px;font-weight:700;color:#ffffff;">🚗 Підтвердження реєстрації</h1>
+                    </td>
+                </tr>
+
+                <!-- Body -->
+                <tr>
+                    <td style="padding:40px 48px 32px;">
+                        <p style="margin:0 0 8px;font-size:20px;font-weight:700;color:#111827;">Ласкаво просимо, {{ first_name }}!</p>
+                        <p style="margin:0 0 28px;font-size:15px;color:#4b5563;line-height:1.75;">
+                            Дякуємо за реєстрацію. Щоб активувати акаунт, підтвердіть свою електронну адресу, натиснувши кнопку нижче.
+                        </p>
+
+                        <!-- CTA Button -->
+                        <table cellpadding="0" cellspacing="0" role="presentation" width="100%">
+                            <tr>
+                                <td align="center" style="padding:4px 0 28px;">
+                                    <a href="{{ verification_url }}"
+                                       style="display:inline-block;background-color:#2563eb;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;padding:15px 40px;border-radius:10px;letter-spacing:0.3px;">
+                                        ✉ Підтвердити email
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Fallback link -->
+                        <p style="margin:0 0 6px;font-size:13px;color:#9ca3af;">
+                            Якщо кнопка не спрацювала, скопіюйте це посилання в браузер:
+                        </p>
+                        <p style="margin:0 0 28px;font-size:12px;word-break:break-all;">
+                            <a href="{{ verification_url }}" style="color:#2563eb;text-decoration:underline;">{{ verification_url }}</a>
+                        </p>
+
+                        <!-- Warning box -->
+                        <table cellpadding="0" cellspacing="0" role="presentation" width="100%">
+                            <tr>
+                                <td style="background-color:#fffbeb;border-left:4px solid #f59e0b;border-radius:0 8px 8px 0;padding:14px 18px;">
+                                    <p style="margin:0;font-size:13px;color:#92400e;line-height:1.6;">
+                                        ⏱ Це посилання дійсне протягом <strong>{{ expire_hours }} годин</strong>. Після закінчення терміну дії увійдіть в акаунт, щоб отримати нове.
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Divider -->
+                <tr>
+                    <td style="padding:0 48px;">
+                        <hr style="border:none;border-top:1px solid #e5e7eb;margin:0;">
+                    </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                    <td style="padding:24px 48px;text-align:center;">
+                        <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;line-height:1.6;">
+                            Якщо ви не реєструвалися в нашій автошколі, просто проігноруйте цей лист. Ваші дані в безпеці.
+                        </p>
+                        <a href="{{ site_url }}" style="font-size:13px;font-weight:600;color:#2563eb;text-decoration:none;">
+                            Відвідати сайт →
+                        </a>
+                    </td>
+                </tr>
+
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

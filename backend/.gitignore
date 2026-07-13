@@ -1,0 +1,7 @@
+.env
+.venv/
+.idea/
+app/certs/*.pem
+.claude
+.pytest_cache
+__pycache__/

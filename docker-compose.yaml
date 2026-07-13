@@ -1,0 +1,151 @@
+version: '3.8'
+
+services:
+  # === INFRASTRUCTURE ===
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    hostname: postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - driving-school-network
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - driving-school-network
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    hostname: minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - driving-school-network
+    restart: unless-stopped
+
+  # === UTILITIES ===
+
+  migrations:
+    build:
+      context: backend
+      dockerfile: migrations_init/Dockerfile
+    container_name: migrations
+    environment:
+      APP_CONFIG__DB__URL: ${APP_CONFIG__DB__URL}
+      APP_CONFIG__DB__ECHO: ${APP_CONFIG__DB__ECHO}
+      APP_CONFIG__SMTP__HOST: ${APP_CONFIG__SMTP__HOST}
+      APP_CONFIG__SMTP__PORT: ${APP_CONFIG__SMTP__PORT}
+      APP_CONFIG__SMTP__USER: ${APP_CONFIG__SMTP__USER}
+      APP_CONFIG__SMTP__PASSWORD: ${APP_CONFIG__SMTP__PASSWORD}
+      APP_CONFIG__SMTP__SENDER_EMAIL: ${APP_CONFIG__SMTP__SENDER_EMAIL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - driving-school-network
+    restart: "no"
+
+  # === BACKEND ===
+
+  backend:
+    build:
+      context: backend
+      dockerfile: Dockerfile
+    container_name: backend
+    hostname: backend
+    environment:
+      APP_CONFIG__DB__URL: ${APP_CONFIG__DB__URL}
+      APP_CONFIG__DB__ECHO: ${APP_CONFIG__DB__ECHO}
+      APP_CONFIG__SMTP__HOST: ${APP_CONFIG__SMTP__HOST}
+      APP_CONFIG__SMTP__PORT: ${APP_CONFIG__SMTP__PORT}
+      APP_CONFIG__SMTP__USER: ${APP_CONFIG__SMTP__USER}
+      APP_CONFIG__SMTP__PASSWORD: ${APP_CONFIG__SMTP__PASSWORD}
+      APP_CONFIG__SMTP__SENDER_EMAIL: ${APP_CONFIG__SMTP__SENDER_EMAIL}
+      APP_CONFIG__RUN__INSERT_SAMPLE_DATA: ${APP_CONFIG__RUN__INSERT_SAMPLE_DATA}
+      APP_CONFIG__RUN__FRONTEND_URL: ${APP_CONFIG__RUN__FRONTEND_URL}
+      APP_CONFIG__MINIO__ENDPOINT: ${APP_CONFIG__MINIO__ENDPOINT}
+      APP_CONFIG__MINIO__ACCESS_KEY: ${APP_CONFIG__MINIO__ACCESS_KEY}
+      APP_CONFIG__MINIO__SECRET_KEY: ${APP_CONFIG__MINIO__SECRET_KEY}
+      APP_CONFIG__MINIO__BUCKET: ${APP_CONFIG__MINIO__BUCKET}
+      APP_CONFIG__MINIO__SECURE: ${APP_CONFIG__MINIO__SECURE}
+      APP_CONFIG__MINIO__PUBLIC_URL: ${APP_CONFIG__MINIO__PUBLIC_URL}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+    networks:
+      - driving-school-network
+    restart: unless-stopped
+
+  # === FRONTEND ===
+
+  frontend:
+    build:
+      context: frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    networks:
+      - driving-school-network
+    restart: unless-stopped
+
+networks:
+  driving-school-network:
+    driver: bridge
+    name: driving-school-network
+
+volumes:
+  postgres-data:
+    name: driving-school-postgres-data
+  pgadmin-data:
+    name: driving-school-pgadmin-data
+  minio-data:
+    name: driving-school-minio-data
